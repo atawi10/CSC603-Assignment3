@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Purchase Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="banner">
+    <svg class="cart" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 10.5h8M10.5 13h6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="10" cy="20" r="1.6" fill="currentColor"/>
+      <circle cx="17.5" cy="20" r="1.6" fill="currentColor"/>
+    </svg>
+    <h1>Customer Purchase Prediction</h1>
+  </header>
+
+  <main>
+    <form class="card" action="{{ url_for('predict') }}" method="post">
+      <h2 class="section">Customer Information</h2>
+
+      <div class="row">
+        <label for="gender">Gender:</label>
+        <select id="gender" name="gender" required>
+          <option value="Male" {% if form.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if form.gender == 'Female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="age">Age:</label>
+        <input id="age" name="age" type="number" min="1" max="120" step="1"
+               placeholder="e.g., 32" value="{{ form.age }}" required>
+      </div>
+
+      <div class="row">
+        <label for="salary">Estimated Salary:</label>
+        <input id="salary" name="salary" type="number" min="0" step="1"
+               placeholder="e.g., 75000" value="{{ form.salary }}" required>
+      </div>
+
+      <h2 class="section">Select Model</h2>
+      <div class="models">
+        <label class="radio">
+          <input type="radio" name="model" value="random_forest" {% if form.model == 'random_forest' %}checked{% endif %}>
+          <span>Random Forest</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="model" value="decision_tree" {% if form.model == 'decision_tree' %}checked{% endif %}>
+          <span>Decision Tree</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="model" value="neural_network" {% if form.model == 'neural_network' %}checked{% endif %}>
+          <span>Neural Network</span>
+        </label>
+      </div>
+
+      <button type="submit" class="predict">Predict</button>
+
+      {% if error %}
+      <div class="result error">{{ error }}</div>
+      {% endif %}
+
+      {% if result %}
+      <div class="result {{ 'yes' if result.label == 1 else 'no' }}">
+        <div class="headline">
+          {% if result.label == 1 %}
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {% else %}
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+          {% endif %}
+          <span>Prediction: {{ result.text }}</span>
+        </div>
+        <p class="detail">Model: {{ result.model_name }} &middot; probability of purchase: {{ '%.0f' % (result.probability * 100) }}%</p>
+      </div>
+      {% endif %}
+    </form>
+  </main>
+</body>
+</html>

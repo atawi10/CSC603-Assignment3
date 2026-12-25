@@ -1,0 +1,16 @@
+{
+  "features": [
+    "Gender",
+    "Age",
+    "EstimatedSalary"
+  ],
+  "gender_encoding": {
+    "Female": 0,
+    "Male": 1
+  },
+  "test_accuracy": {
+    "Random Forest": 0.9,
+    "Decision Tree": 0.89,
+    "Neural Network": 0.9
+  }
+}
